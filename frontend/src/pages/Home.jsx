@@ -10,7 +10,16 @@ export default function Home() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api.get('/restaurants/filters').then((r) => setOptions(r.data)).catch(() => {});
+    api
+      .get('/restaurants/filters')
+      .then((r) => {
+        const d = r.data && typeof r.data === 'object' && !Array.isArray(r.data) ? r.data : {};
+        setOptions({
+          cities: Array.isArray(d.cities) ? d.cities : [],
+          cuisines: Array.isArray(d.cuisines) ? d.cuisines : [],
+        });
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -18,7 +27,13 @@ export default function Home() {
     const t = setTimeout(() => {
       api
         .get('/restaurants', { params: filters })
-        .then((r) => { setList(r.data); setError(''); })
+        .then((r) => {
+          if (!Array.isArray(r.data)) {
+            throw new Error('API is not available. Deploy the backend and set VITE_API_URL to your backend /api URL.');
+          }
+          setList(r.data);
+          setError('');
+        })
         .catch((e) => setError(errMsg(e)))
         .finally(() => setLoading(false));
     }, 250);
