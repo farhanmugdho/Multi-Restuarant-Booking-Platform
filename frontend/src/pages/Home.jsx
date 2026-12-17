@@ -82,7 +82,10 @@ export default function Home() {
     setLoading(true);
     setError('');
     api
-      .get('/restaurants/nearby', { params: { lat: coords.lat, lng: coords.lng, radius }, signal: controller.signal })
+      .get('/restaurants/nearby', {
+        params: { lat: coords.lat, lng: coords.lng, radius, ...filters },
+        signal: controller.signal,
+      })
       .then((r) => setList(r.data))
       .catch((e) => {
         if (e.name !== 'CanceledError' && e.name !== 'AbortError') {
@@ -94,7 +97,7 @@ export default function Home() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [coords, radius, nearbyMode]);
+  }, [coords, radius, nearbyMode, filters]);
 
   function locate() {
     if (!navigator.geolocation) {

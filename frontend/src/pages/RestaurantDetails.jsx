@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api, { errMsg } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { mapsUrl } from '../maps.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -63,6 +64,7 @@ export default function RestaurantDetails() {
         <div className="banner" style={r.image ? { backgroundImage: `url(${r.image})` } : undefined} />
         <h1>{r.name}</h1>
         <p className="muted">{r.cuisine} - {r.city}{r.address && `, ${r.address}`}{r.phone && ` - ${r.phone}`}</p>
+        <p><a className="map-link" href={mapsUrl(r)} target="_blank" rel="noreferrer">Open in Google Maps</a></p>
         <p className="rating">{r.numReviews ? `${r.rating} / 5 from ${r.numReviews} reviews` : 'No reviews yet'}</p>
         <p>{r.description}</p>
 

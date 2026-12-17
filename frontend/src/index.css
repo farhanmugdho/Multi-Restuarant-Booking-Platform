@@ -78,8 +78,11 @@ label input, label select, label textarea { margin-top: 6px; font-weight: 400; }
 .small { font-size: .85rem; margin-top: 8px; }
 .dist { color: var(--herb); font-weight: 600; margin: 2px 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
-.rcard { text-decoration: none; color: inherit; overflow: hidden; display: block; }
+.rcard { color: inherit; overflow: hidden; display: flex; flex-direction: column; }
 .rcard:hover { border-color: var(--accent); }
+.rcard-main { text-decoration: none; color: inherit; display: block; }
+.map-link { display: block; padding: 0 16px 14px; color: var(--accent); font-weight: 600; font-size: .85rem; }
+.map-link:hover { text-decoration: underline; }
 .thumb {
   height: 150px; background: var(--herb) center/cover; display: grid; place-items: center;
   color: #fff; font-family: 'Bricolage Grotesque', sans-serif; font-size: 3rem;
