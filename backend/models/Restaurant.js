@@ -37,6 +37,7 @@ const restaurantSchema = new mongoose.Schema(
     menu: [{ name: String, price: Number, description: String }],
     isApproved: { type: Boolean, default: false },
     isDemo: { type: Boolean, default: false },
+    seedKey: { type: String, default: undefined },
     rating: { type: Number, default: 0 },
     numReviews: { type: Number, default: 0 },
   },
