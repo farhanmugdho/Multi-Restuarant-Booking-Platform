@@ -15,11 +15,17 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
+    setError('');
     try {
       const u = await login(form.email, form.password);
       navigate(homeFor(u.role));
     } catch (err) {
-      setError(errMsg(err));
+      const data = err.response?.data;
+      if (data?.requiresVerification) {
+        navigate('/verify-email', { state: { email: data.email } });
+      } else {
+        setError(errMsg(err));
+      }
     } finally {
       setBusy(false);
     }

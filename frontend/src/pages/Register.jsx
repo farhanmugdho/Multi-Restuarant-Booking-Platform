@@ -17,7 +17,11 @@ export default function Register() {
     setBusy(true);
     try {
       const u = await register(form);
-      navigate(homeFor(u.role));
+      if (u.requiresVerification) {
+        navigate('/verify-email', { state: { email: u.email, demoCode: u.demoCode } });
+      } else {
+        navigate(homeFor(u.role));
+      }
     } catch (err) {
       setError(errMsg(err));
     } finally {
