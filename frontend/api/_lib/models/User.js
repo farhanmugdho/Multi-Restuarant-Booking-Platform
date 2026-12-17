@@ -7,6 +7,13 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: true, minlength: 6 },
     role: { type: String, enum: ['customer', 'owner', 'admin'], default: 'customer' },
+    // Accounts created before email verification existed stay verified.
+    // New registrations are explicitly created with isVerified: false.
+    isVerified: { type: Boolean, default: true },
+    verificationCode: { type: String, default: null },
+    verificationExpires: { type: Date, default: null },
+    verificationAttempts: { type: Number, default: 0 },
+    verificationSentAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

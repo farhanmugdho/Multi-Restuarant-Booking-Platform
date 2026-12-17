@@ -20,11 +20,18 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (email, password) => save((await api.post('/auth/login', { email, password })).data);
-  const register = async (form) => save((await api.post('/auth/register', form)).data);
+
+  // Registration is a two-step flow: the API returns a verification request
+  // first, and only returns a logged-in user after the code is confirmed.
+  const register = async (form) => {
+    const { data } = await api.post('/auth/register', form);
+    return data.requiresVerification ? data : save(data);
+  };
+
   const logout = () => {
     localStorage.removeItem('quickdine_user');
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, login, register, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, save, login, register, logout }}>{children}</AuthContext.Provider>;
 }

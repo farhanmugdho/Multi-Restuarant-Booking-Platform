@@ -5,6 +5,7 @@ import Home from './pages/Home.jsx';
 import RestaurantDetails from './pages/RestaurantDetails.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import VerifyEmail from './pages/VerifyEmail.jsx';
 import MyBookings from './pages/MyBookings.jsx';
 import OwnerDashboard from './pages/OwnerDashboard.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/restaurants/:id" element={<RestaurantDetails />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/my-bookings" element={<ProtectedRoute roles={['customer']}><MyBookings /></ProtectedRoute>} />
           <Route path="/owner" element={<ProtectedRoute roles={['owner']}><OwnerDashboard /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
