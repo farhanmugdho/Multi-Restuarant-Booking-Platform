@@ -9,6 +9,7 @@ dotenv.config();
 import connectDB from './_lib/config/db.js';
 import User from './_lib/models/User.js';
 import Restaurant from './_lib/models/Restaurant.js';
+import Booking from './_lib/models/Booking.js';
 
 // Real, publicly listed restaurants around Mirpur DOHS / Mirpur 12 / Pallabi /
 // Mirpur 11. Names, addresses, phones, coordinates and photos were collected
@@ -56,6 +57,16 @@ export default async function handler(req, res) {
     await connectDB();
     // Ensure the geospatial index exists so /restaurants/nearby works.
     await Restaurant.collection.createIndex({ location: '2dsphere' });
+
+    // Older versions of the booking schema had a unique `code` field. That
+    // index survived in Atlas and makes every new booking fail with E11000
+    // (code: null). Drop it so customers can book again.
+    const bookingIndexes = await Booking.collection.indexes();
+    let staleIndexesDropped = 0;
+    if (bookingIndexes.some((idx) => idx.name === 'code_1')) {
+      await Booking.collection.dropIndex('code_1');
+      staleIndexesDropped += 1;
+    }
 
     const email = (process.env.ADMIN_EMAIL || 'admin@quickdine.com').toLowerCase();
     let admin = await User.findOne({ email });
@@ -110,6 +121,7 @@ export default async function handler(req, res) {
       email,
       adminCreated,
       placeholdersRemoved: removed.deletedCount || 0,
+      staleIndexesDropped,
       created,
       updated,
       total: SEED_RESTAURANTS.length,
