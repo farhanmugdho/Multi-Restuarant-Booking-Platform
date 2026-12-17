@@ -77,7 +77,6 @@ label input, label select, label textarea { margin-top: 6px; font-weight: 400; }
 .nearby button:disabled { opacity: .5; cursor: not-allowed; }
 .small { font-size: .85rem; margin-top: 8px; }
 .dist { color: var(--herb); font-weight: 600; margin: 2px 0; }
-.demo-badge { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 999px; background: #f0e9c9; color: #6b5a12; font-size: .65rem; font-weight: 700; vertical-align: middle; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
 .rcard { color: inherit; overflow: hidden; display: flex; flex-direction: column; }
 .rcard:hover { border-color: var(--accent); }

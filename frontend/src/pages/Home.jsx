@@ -6,11 +6,11 @@ import RestaurantCard from '../components/RestaurantCard.jsx';
 // denied or unavailable. Replace with verified branch coordinates as you collect them.
 const AREAS = [
   { value: '', label: 'Choose an area' },
-  { value: '23.8150,90.3550', label: 'Mirpur DOHS' },
-  { value: '23.8220,90.3590', label: 'Mirpur 12' },
-  { value: '23.8280,90.3570', label: 'Pallabi' },
-  { value: '23.8090,90.3610', label: 'Mirpur 11' },
-  { value: '23.8020,90.3630', label: 'Mirpur 10' },
+  { value: '23.8365,90.3695', label: 'Mirpur DOHS' },
+  { value: '23.8280,90.3635', label: 'Mirpur 12' },
+  { value: '23.8240,90.3641', label: 'Pallabi' },
+  { value: '23.8174,90.3660', label: 'Mirpur 11' },
+  { value: '23.8102,90.3718', label: 'Mirpur 10' },
   { value: '23.8750,90.3860', label: 'Uttara' },
   { value: '23.7980,90.4060', label: 'Banani' },
   { value: '23.7920,90.4130', label: 'Gulshan' },
