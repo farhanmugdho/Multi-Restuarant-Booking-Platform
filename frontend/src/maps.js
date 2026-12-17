@@ -7,9 +7,12 @@
 export function mapsUrl(r) {
   if (r?.mapsUrl) return r.mapsUrl;
 
-  const label = [r?.name, r?.address, r?.city, 'Dhaka'].filter(Boolean).join(', ');
-  if (label.trim()) {
-    const query = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label)}`;
+  const parts = [r?.name, r?.address].filter(Boolean);
+  const text = () => parts.join(', ').toLowerCase();
+  if (r?.city && !text().includes(r.city.toLowerCase())) parts.push(r.city);
+  if (!text().includes('dhaka')) parts.push('Dhaka');
+  if (parts.length) {
+    const query = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(', '))}`;
     return r?.placeId ? `${query}&query_place_id=${encodeURIComponent(r.placeId)}` : query;
   }
 
