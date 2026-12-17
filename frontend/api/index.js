@@ -1,4 +1,4 @@
-// Vercel serverless entry point for the QuickDine REST API.
+// Vercel serverless entry point for the TableVexa REST API.
 // The whole Express app is bundled into a single Vercel Function and every
 // /api/* request is routed here by vercel.json. The frontend calls the same
 // origin, so no second server (or CORS setup) is required in production.
@@ -24,7 +24,7 @@ app.use(express.json());
 // be verified independently of the database. /api/health reports DB status
 // separately with a short timeout.
 app.get(['/api', '/'], (req, res) =>
-  res.json({ message: 'QuickDine API running', api: 'connected' })
+  res.json({ message: 'TableVexa API running', api: 'connected' })
 );
 
 app.get('/api/health', async (req, res) => {
@@ -33,7 +33,7 @@ app.get('/api/health', async (req, res) => {
       connectDB(),
       new Promise((_, reject) => setTimeout(() => reject(new Error('DB check timed out')), 5000)),
     ]);
-    res.json({ message: 'QuickDine API running', api: 'connected', db: 'connected' });
+    res.json({ message: 'TableVexa API running', api: 'connected', db: 'connected' });
   } catch (err) {
     res.status(503).json({ message: 'API running', api: 'connected', db: 'disconnected', error: err.message });
   }

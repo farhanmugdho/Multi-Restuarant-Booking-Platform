@@ -1,7 +1,7 @@
 
-# QuickDine — Multi-Restaurant Booking Platform
+# TableVexa — Multi-Restaurant Booking Platform
 
-QuickDine is a full-stack MERN web application that allows customers to discover restaurants, check table availability, and make online reservations.
+TableVexa is a full-stack MERN web application that allows customers to discover restaurants, check table availability, and make online reservations.
 
 The platform supports three user roles: **Customer, Restaurant Owner, and Admin**, each with dedicated dashboards and role-based functionalities.
 
@@ -53,7 +53,7 @@ flowchart LR
 ## Project Structure
 
 ```text
-quickdine/
+tablevexa/
 ├── backend/
 │   ├── config/
 │   ├── middleware/
@@ -82,7 +82,7 @@ quickdine/
 
 ## Getting Started
 
-Follow the steps below to run QuickDine on your local machine.
+Follow the steps below to run TableVexa on your local machine.
 
 ### 1. Prerequisites
 
@@ -97,8 +97,8 @@ Make sure the following tools are installed:
 ### 2. Clone the Repository
 
 ```bash
-git clone https://github.com/farhanmugdho/Multi-Restuarant-Booking-Platform.git quickdine
-cd quickdine
+git clone https://github.com/farhanmugdho/Multi-Restuarant-Booking-Platform.git tablevexa
+cd tablevexa
 code .
 ```
 
@@ -114,7 +114,7 @@ npm install
 ### 4. Set Up MongoDB Atlas
 
 1. Create a free MongoDB Atlas account.
-2. Create a new project named `QuickDine`.
+2. Create a new project named `TableVexa`.
 3. Create a Free M0 cluster.
 4. Create a database user with a username and password.
 5. Add your current IP address under Network Access.
@@ -153,7 +153,7 @@ SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
 SMTP_PASS=
-MAIL_FROM=QuickDine <no-reply@quickdine.local>
+MAIL_FROM=TableVexa <no-reply@tablevexa.local>
 ```
 
 Replace the placeholders with your actual credentials.

@@ -15,7 +15,7 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
 app.use(express.json());
 
-app.get('/', (req, res) => res.json({ message: 'QuickDine API running' }));
+app.get('/', (req, res) => res.json({ message: 'TableVexa API running' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/restaurants', restaurantRoutes);
 app.use('/api/bookings', bookingRoutes);
