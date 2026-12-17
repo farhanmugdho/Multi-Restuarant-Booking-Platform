@@ -66,9 +66,14 @@ quickdine/
 │   └── server.js
 │
 ├── frontend/
+│   ├── api/                 # Vercel serverless API (MongoDB, served at /api)
+│   │   ├── index.js         # Express app exported as the Vercel Function
+│   │   ├── seed.js          # Protected one-time admin setup endpoint
+│   │   └── _lib/            # Shared models, controllers, routes, middleware
 │   ├── src/
 │   ├── .env.example
 │   ├── package.json
+│   ├── vercel.json
 │   ├── vite.config.js
 │   └── index.html
 │
@@ -254,6 +259,35 @@ Both frontend and backend servers must remain running.
 | Backend | http://localhost:5000 |
 | REST API | http://localhost:5000/api |
 | Database | MongoDB Atlas |
+
+## Deploy to Vercel (frontend + API in one project)
+
+The deployed app uses the `frontend/` directory as the Vercel project root. The
+Express/MongoDB backend also lives there, under `frontend/api/`, so the API is
+available on the **same domain at `/api`** — no separate server is required.
+
+1. In Vercel, open the project settings and confirm the **Root Directory is
+   `frontend`**.
+2. Add these **Environment Variables** to the Vercel project:
+
+   | Variable | Value |
+   |----------|-------|
+   | `MONGO_URI` | MongoDB Atlas connection string |
+   | `JWT_SECRET` | Long random string |
+   | `CLIENT_URL` | `https://multi-restaurant-booking-platform-rho.vercel.app` |
+   | `ADMIN_EMAIL` | Admin login email |
+   | `ADMIN_PASSWORD` | Admin login password |
+   | `SETUP_SECRET` | Random secret used once to create the admin |
+   | `VITE_API_URL` | Leave empty (defaults to `/api`) |
+
+3. Push to `main` (Vercel redeploys automatically).
+4. Create the admin account once by visiting:
+   `https://<your-app>.vercel.app/api/seed?secret=<SETUP_SECRET>`
+   (or send it locally with `backend/seed.js` using the same `MONGO_URI`).
+5. Verify the API with `https://<your-app>.vercel.app/api/health`.
+
+`frontend/vercel.json` routes every `/api/*` request to the serverless function
+and keeps all other paths serving the React SPA.
 
 ## Application Workflow
 
