@@ -7,6 +7,7 @@ dotenv.config();
 
 import connectDB from './_lib/config/db.js';
 import User from './_lib/models/User.js';
+import Restaurant from './_lib/models/Restaurant.js';
 
 export default async function handler(req, res) {
   if (!['GET', 'POST'].includes(req.method)) {
@@ -20,6 +21,8 @@ export default async function handler(req, res) {
 
   try {
     await connectDB();
+    // Ensure the geospatial index exists so /restaurants/nearby works.
+    await Restaurant.collection.createIndex({ location: '2dsphere' });
     const email = (process.env.ADMIN_EMAIL || 'admin@quickdine.com').toLowerCase();
 
     if (await User.findOne({ email })) {

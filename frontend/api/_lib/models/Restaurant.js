@@ -1,5 +1,26 @@
 import mongoose from 'mongoose';
 
+// GeoJSON point for distance queries. MongoDB expects [longitude, latitude].
+const locationSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ['Point'], default: 'Point' },
+    coordinates: {
+      type: [Number],
+      required: true,
+      validate: {
+        validator: ([lng, lat, ...rest]) =>
+          rest.length === 0 &&
+          Number.isFinite(lng) &&
+          Number.isFinite(lat) &&
+          Math.abs(lng) <= 180 &&
+          Math.abs(lat) <= 90,
+        message: 'Provide valid [longitude, latitude]',
+      },
+    },
+  },
+  { _id: false }
+);
+
 const restaurantSchema = new mongoose.Schema(
   {
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -20,5 +41,10 @@ const restaurantSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+restaurantSchema.add({ location: { type: locationSchema, default: undefined } });
+
+// Required for $geoNear. Documents without a valid point are skipped.
+restaurantSchema.index({ location: '2dsphere' });
 
 export default mongoose.model('Restaurant', restaurantSchema);

@@ -67,6 +67,16 @@ label input, label select, label textarea { margin-top: 6px; font-weight: 400; }
 /* home */
 .hero { padding: 18px 0 26px; }
 .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-top: 16px; }
+.nearby { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.nearby button, .nearby select {
+  width: auto; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px;
+  font: inherit; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff;
+}
+.nearby select { background: #fff; color: var(--ink); font-weight: 400; }
+.nearby button.ghost { background: transparent; color: var(--ink); }
+.nearby button:disabled { opacity: .5; cursor: not-allowed; }
+.small { font-size: .85rem; margin-top: 8px; }
+.dist { color: var(--herb); font-weight: 600; margin: 2px 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
 .rcard { text-decoration: none; color: inherit; overflow: hidden; display: block; }
 .rcard:hover { border-color: var(--accent); }

@@ -2,12 +2,32 @@ import { useEffect, useState } from 'react';
 import api, { errMsg } from '../api.js';
 import RestaurantCard from '../components/RestaurantCard.jsx';
 
+// Approximate centres of well-known Dhaka areas, used when browser location is
+// denied or unavailable. Replace with verified branch coordinates as you collect them.
+const AREAS = [
+  { value: '', label: 'Choose an area' },
+  { value: '23.8150,90.3550', label: 'Mirpur DOHS' },
+  { value: '23.8220,90.3590', label: 'Mirpur 12' },
+  { value: '23.8280,90.3570', label: 'Pallabi' },
+  { value: '23.8090,90.3610', label: 'Mirpur 11' },
+  { value: '23.8020,90.3630', label: 'Mirpur 10' },
+  { value: '23.8750,90.3860', label: 'Uttara' },
+  { value: '23.7980,90.4060', label: 'Banani' },
+  { value: '23.7920,90.4130', label: 'Gulshan' },
+  { value: '23.8103,90.3649', label: 'Dhanmondi' },
+];
+
 export default function Home() {
   const [filters, setFilters] = useState({ q: '', city: '', cuisine: '' });
   const [options, setOptions] = useState({ cities: [], cuisines: [] });
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [coords, setCoords] = useState(null);
+  const [radius, setRadius] = useState(5000);
+  const [nearbyMode, setNearbyMode] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     api
@@ -22,7 +42,10 @@ export default function Home() {
       .catch(() => {});
   }, []);
 
+  // Directory search is paused while the nearby view is active.
   useEffect(() => {
+    if (nearbyMode) return;
+    let cancelled = false;
     setLoading(true);
     const t = setTimeout(() => {
       api
@@ -31,14 +54,83 @@ export default function Home() {
           if (!Array.isArray(r.data)) {
             throw new Error('API is not available. Deploy the backend and set VITE_API_URL to your backend /api URL.');
           }
-          setList(r.data);
-          setError('');
+          if (!cancelled) {
+            setList(r.data);
+            setError('');
+          }
         })
-        .catch((e) => setError(errMsg(e)))
-        .finally(() => setLoading(false));
+        .catch((e) => {
+          if (!cancelled) {
+            setList([]);
+            setError(errMsg(e));
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
     }, 250);
-    return () => clearTimeout(t);
-  }, [filters]);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [filters, nearbyMode]);
+
+  // Nearby request — only after the user asks for their location or picks an area.
+  useEffect(() => {
+    if (!nearbyMode || !coords) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    api
+      .get('/restaurants/nearby', { params: { lat: coords.lat, lng: coords.lng, radius }, signal: controller.signal })
+      .then((r) => setList(r.data))
+      .catch((e) => {
+        if (e.name !== 'CanceledError' && e.name !== 'AbortError') {
+          setList([]);
+          setError(errMsg(e));
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [coords, radius, nearbyMode]);
+
+  function locate() {
+    if (!navigator.geolocation) {
+      setError('Location is unavailable. Choose an area below instead.');
+      return;
+    }
+    setLocating(true);
+    setError('');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setCoords({ lat: coords.latitude, lng: coords.longitude });
+        setNearbyMode(true);
+        setLocating(false);
+      },
+      () => {
+        setError('Location denied or unavailable. Choose an area below or browse all restaurants.');
+        setLocating(false);
+      },
+      { timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
+  function chooseArea(e) {
+    const value = e.target.value;
+    if (!value) return;
+    const [lat, lng] = value.split(',').map(Number);
+    setCoords({ lat, lng });
+    setNearbyMode(true);
+    setError('');
+  }
+
+  function browseAll() {
+    setNearbyMode(false);
+    setCoords(null);
+    setError('');
+  }
 
   const set = (k) => (e) => setFilters({ ...filters, [k]: e.target.value });
 
@@ -47,6 +139,27 @@ export default function Home() {
       <section className="hero">
         <h1>Your table is waiting.</h1>
         <p className="muted">Search restaurants, pick a time and book in under a minute.</p>
+        <div className="nearby">
+          <button type="button" onClick={locate} disabled={locating}>
+            {locating ? 'Finding you...' : 'Use my current location'}
+          </button>
+          <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} aria-label="Search radius">
+            {[1, 3, 5, 10, 20].map((km) => (
+              <option key={km} value={km * 1000}>Within {km} km</option>
+            ))}
+          </select>
+          <select defaultValue="" onChange={chooseArea} aria-label="Choose an area">
+            {AREAS.map((area) => (
+              <option key={area.value} value={area.value}>{area.label}</option>
+            ))}
+          </select>
+          {nearbyMode && <button type="button" className="ghost" onClick={browseAll}>Browse all</button>}
+        </div>
+        {nearbyMode && coords && (
+          <p className="muted small">
+            Near {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)} — straight-line distance, not travel time.
+          </p>
+        )}
         <div className="filters">
           <input placeholder="Search by restaurant name" value={filters.q} onChange={set('q')} />
           <select value={filters.city} onChange={set('city')}>
@@ -60,11 +173,13 @@ export default function Home() {
         </div>
       </section>
 
-      {error && <p className="alert">{error}</p>}
+      {error && <p className="alert" role="alert">{error}</p>}
       {loading ? (
         <p className="empty">Loading restaurants...</p>
       ) : list.length === 0 ? (
-        <p className="empty">No restaurants match your search. Try clearing a filter.</p>
+        <p className="empty">
+          {nearbyMode ? 'No restaurants found within this distance.' : 'No restaurants match your search. Try clearing a filter.'}
+        </p>
       ) : (
         <div className="grid">{list.map((r) => <RestaurantCard key={r._id} r={r} />)}</div>
       )}
