@@ -11,6 +11,23 @@ const pick = (body) => {
   return f;
 };
 
+const parseCoord = (v) => {
+  if (typeof v === 'number') return v;
+  if (typeof v === 'string' && v.trim()) return Number(v);
+  return NaN;
+};
+
+// Accept either a GeoJSON location or separate lat/lng form fields.
+const pickLocation = (body) => {
+  if (body.location) return { location: body.location };
+  const lat = parseCoord(body.lat);
+  const lng = parseCoord(body.lng);
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    return { location: { type: 'Point', coordinates: [lng, lat] } };
+  }
+  return {};
+};
+
 // Public: approved restaurants with search + filters
 export const listRestaurants = asyncHandler(async (req, res) => {
   const { q, city, cuisine } = req.query;
@@ -19,6 +36,65 @@ export const listRestaurants = asyncHandler(async (req, res) => {
   if (city) filter.city = { $regex: `^${city}$`, $options: 'i' };
   if (cuisine) filter.cuisine = { $regex: `^${cuisine}$`, $options: 'i' };
   const restaurants = await Restaurant.find(filter).sort('-rating -createdAt');
+  res.json(restaurants);
+});
+
+// Public: approved restaurants nearest to the supplied coordinates.
+// lat/lng are degrees, radius is metres (max 50 km).
+export const nearbyRestaurants = asyncHandler(async (req, res) => {
+  const lat = parseCoord(req.query.lat);
+  const lng = parseCoord(req.query.lng);
+  const radius = req.query.radius === undefined ? 5000 : parseCoord(req.query.radius);
+
+  if (
+    ![lat, lng, radius].every(Number.isFinite) ||
+    Math.abs(lat) > 90 ||
+    Math.abs(lng) > 180 ||
+    radius <= 0 ||
+    radius > 50000
+  ) {
+    return res.status(400).json({ message: 'Invalid location or radius' });
+  }
+
+  const query = { isApproved: true };
+  const { q, city, cuisine } = req.query;
+  if (q) query.name = { $regex: q, $options: 'i' };
+  if (city) query.city = { $regex: `^${city}$`, $options: 'i' };
+  if (cuisine) query.cuisine = { $regex: `^${cuisine}$`, $options: 'i' };
+
+  // $geoNear requires a 2dsphere index. Model.init() is cached after the
+  // first call, so this is cheap on warm serverless instances.
+  await Restaurant.init();
+
+  const restaurants = await Restaurant.aggregate([
+    {
+      $geoNear: {
+        near: { type: 'Point', coordinates: [lng, lat] },
+        key: 'location',
+        distanceField: 'distanceKm',
+        maxDistance: radius,
+        distanceMultiplier: 0.001,
+        spherical: true,
+        query,
+      },
+    },
+    { $limit: 100 },
+    {
+      $project: {
+        name: 1,
+        city: 1,
+        cuisine: 1,
+        address: 1,
+        image: 1,
+        rating: 1,
+        numReviews: 1,
+        timeSlots: 1,
+        location: 1,
+        distanceKm: 1,
+      },
+    },
+  ]);
+
   res.json(restaurants);
 });
 
@@ -61,7 +137,12 @@ export const availability = asyncHandler(async (req, res) => {
 });
 
 export const createRestaurant = asyncHandler(async (req, res) => {
-  const restaurant = await Restaurant.create({ ...pick(req.body), owner: req.user._id, isApproved: false });
+  const restaurant = await Restaurant.create({
+    ...pick(req.body),
+    ...pickLocation(req.body),
+    owner: req.user._id,
+    isApproved: false,
+  });
   res.status(201).json(restaurant);
 });
 
@@ -72,7 +153,7 @@ export const myRestaurants = asyncHandler(async (req, res) => {
 export const updateRestaurant = asyncHandler(async (req, res) => {
   const restaurant = await Restaurant.findOne({ _id: req.params.id, owner: req.user._id });
   if (!restaurant) return res.status(404).json({ message: 'Restaurant not found' });
-  Object.assign(restaurant, pick(req.body));
+  Object.assign(restaurant, pick(req.body), pickLocation(req.body));
   await restaurant.save();
   res.json(restaurant);
 });
