@@ -91,6 +91,7 @@ export const nearbyRestaurants = asyncHandler(async (req, res) => {
         isDemo: 1,
         timeSlots: 1,
         location: 1,
+        mapsUrl: 1,
         distanceKm: 1,
       },
     },

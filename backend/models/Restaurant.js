@@ -31,6 +31,7 @@ const restaurantSchema = new mongoose.Schema(
     address: { type: String, default: '' },
     phone: { type: String, default: '' },
     image: { type: String, default: '' }, // image URL
+    mapsUrl: { type: String, default: '' }, // Google Maps place/search link (no API key)
     timeSlots: { type: [String], default: ['12:00', '13:00', '14:00', '19:00', '20:00', '21:00'] },
     totalTables: { type: Number, default: 10, min: 1 },
     seatsPerTable: { type: Number, default: 4, min: 1 },
