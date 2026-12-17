@@ -3,6 +3,7 @@ import api, { errMsg } from '../api.js';
 
 const empty = {
   name: '', cuisine: '', city: '', address: '', phone: '', image: '', description: '',
+  lat: '', lng: '',
   totalTables: 10, seatsPerTable: 4, timeSlots: '12:00, 13:00, 14:00, 19:00, 20:00, 21:00',
   menu: 'Chicken Biryani | 350\nBeef Tehari | 300',
 };
@@ -129,7 +130,10 @@ export default function OwnerDashboard() {
             <label>Image URL<input placeholder="https://..." value={form.image} onChange={set('image')} /></label>
             <label>Total tables<input type="number" min="1" value={form.totalTables} onChange={set('totalTables')} /></label>
             <label>Seats per table<input type="number" min="1" value={form.seatsPerTable} onChange={set('seatsPerTable')} /></label>
+            <label>Latitude<input placeholder="23.8150" value={form.lat} onChange={set('lat')} /></label>
+            <label>Longitude<input placeholder="90.3550" value={form.lng} onChange={set('lng')} /></label>
           </div>
+          <p className="muted small">Right-click your branch in Google Maps to copy its latitude and longitude. Both are needed to appear in nearby results.</p>
           <label>Time slots (comma separated, 24h)<input value={form.timeSlots} onChange={set('timeSlots')} /></label>
           <label>Description<textarea value={form.description} onChange={set('description')} /></label>
           <label>Menu (one item per line: name | price)<textarea rows={4} value={form.menu} onChange={set('menu')} /></label>
