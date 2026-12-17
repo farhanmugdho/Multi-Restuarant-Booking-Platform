@@ -17,6 +17,28 @@ import { errorHandler } from './_lib/middleware/error.js';
 
 const app = express();
 
+app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
+app.use(express.json());
+
+// These respond even when MongoDB is unreachable, so the API/frontend link can
+// be verified independently of the database. /api/health reports DB status
+// separately with a short timeout.
+app.get(['/api', '/'], (req, res) =>
+  res.json({ message: 'QuickDine API running', api: 'connected' })
+);
+
+app.get('/api/health', async (req, res) => {
+  try {
+    await Promise.race([
+      connectDB(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('DB check timed out')), 5000)),
+    ]);
+    res.json({ message: 'QuickDine API running', api: 'connected', db: 'connected' });
+  } catch (err) {
+    res.status(503).json({ message: 'API running', api: 'connected', db: 'disconnected', error: err.message });
+  }
+});
+
 // Vercel functions are reused between requests. Make sure the MongoDB
 // connection is ready before any controller touches Mongoose.
 app.use(async (req, res, next) => {
@@ -27,14 +49,6 @@ app.use(async (req, res, next) => {
     next(err);
   }
 });
-
-app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
-app.use(express.json());
-
-// Health checks (useful to verify the API and the DB connection on Vercel).
-app.get(['/api', '/api/health', '/'], (req, res) =>
-  res.json({ message: 'QuickDine API running', db: 'connected' })
-);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/restaurants', restaurantRoutes);
