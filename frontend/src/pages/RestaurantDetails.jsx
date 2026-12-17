@@ -62,7 +62,7 @@ export default function RestaurantDetails() {
     <div className="details">
       <div className="details-main">
         <div className="banner" style={r.image ? { backgroundImage: `url(${r.image})` } : undefined} />
-        <h1>{r.name}</h1>
+        <h1>{r.name}{r.isDemo && <span className="demo-badge">Demo</span>}</h1>
         <p className="muted">{r.cuisine} - {r.city}{r.address && `, ${r.address}`}{r.phone && ` - ${r.phone}`}</p>
         <p><a className="map-link" href={mapsUrl(r)} target="_blank" rel="noreferrer">Open in Google Maps</a></p>
         <p className="rating">{r.numReviews ? `${r.rating} / 5 from ${r.numReviews} reviews` : 'No reviews yet'}</p>

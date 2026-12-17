@@ -88,6 +88,7 @@ export const nearbyRestaurants = asyncHandler(async (req, res) => {
         image: 1,
         rating: 1,
         numReviews: 1,
+        isDemo: 1,
         timeSlots: 1,
         location: 1,
         distanceKm: 1,
