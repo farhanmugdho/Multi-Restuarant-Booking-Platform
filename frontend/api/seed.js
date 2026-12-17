@@ -89,7 +89,7 @@ export default async function handler(req, res) {
       const doc = {
         owner: admin._id,
         name: d.name,
-        description: 'Listing details are sourced from public restaurant directories. Booking availability and reviews on QuickDine are simulated — please verify directly with the restaurant.',
+        description: 'Listing details are sourced from public restaurant directories. Booking availability and reviews on TableVexa are simulated — please verify directly with the restaurant.',
         cuisine: d.cuisine,
         city: d.city,
         address: d.address,
