@@ -63,6 +63,7 @@ export default async function handler(req, res) {
     for (const d of SEED_RESTAURANTS) {
       const doc = {
         owner: admin._id,
+        name: d.name,
         description: 'Listing details are sourced from public restaurant directories. Booking availability and reviews on QuickDine are simulated — please verify directly with the restaurant.',
         cuisine: d.cuisine,
         city: d.city,
