@@ -33,8 +33,11 @@ const SEED_RESTAURANTS = [
 // search by name + address so Maps resolves to the restaurant itself.
 const buildMapsUrl = (d) => {
   if (d.mapsUrl) return d.mapsUrl;
-  const label = [d.name, d.address, d.city, 'Dhaka'].filter(Boolean).join(', ');
-  const base = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(label)}`;
+  const parts = [d.name, d.address].filter(Boolean);
+  const text = () => parts.join(', ').toLowerCase();
+  if (d.city && !text().includes(d.city.toLowerCase())) parts.push(d.city);
+  if (!text().includes('dhaka')) parts.push('Dhaka');
+  const base = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(', '))}`;
   return d.placeId ? `${base}&query_place_id=${encodeURIComponent(d.placeId)}` : base;
 };
 
