@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api, { errMsg } from '../api.js';
 import RestaurantCard from '../components/RestaurantCard.jsx';
 
@@ -28,6 +28,16 @@ export default function Home() {
   const [radius, setRadius] = useState(5000);
   const [nearbyMode, setNearbyMode] = useState(false);
   const [locating, setLocating] = useState(false);
+  const watchId = useRef(null);
+
+  const stopWatching = () => {
+    if (watchId.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchId.current);
+      watchId.current = null;
+    }
+  };
+
+  useEffect(() => () => stopWatching(), []);
 
   useEffect(() => {
     api
@@ -104,12 +114,21 @@ export default function Home() {
       setError('Location is unavailable. Choose an area below instead.');
       return;
     }
+    stopWatching();
+    setNearbyMode(true);
     setLocating(true);
     setError('');
-    navigator.geolocation.getCurrentPosition(
+    watchId.current = navigator.geolocation.watchPosition(
       ({ coords }) => {
-        setCoords({ lat: coords.latitude, lng: coords.longitude });
-        setNearbyMode(true);
+        setCoords((prev) => {
+          // Ignore tiny GPS jitter so the list doesn't reload constantly.
+          if (prev) {
+            const north = (coords.latitude - prev.lat) * 111;
+            const east = (coords.longitude - prev.lng) * 111 * Math.cos((prev.lat * Math.PI) / 180);
+            if (Math.hypot(north, east) < 0.2) return prev;
+          }
+          return { lat: coords.latitude, lng: coords.longitude };
+        });
         setLocating(false);
       },
       () => {
@@ -123,6 +142,7 @@ export default function Home() {
   function chooseArea(e) {
     const value = e.target.value;
     if (!value) return;
+    stopWatching();
     const [lat, lng] = value.split(',').map(Number);
     setCoords({ lat, lng });
     setNearbyMode(true);
@@ -130,6 +150,7 @@ export default function Home() {
   }
 
   function browseAll() {
+    stopWatching();
     setNearbyMode(false);
     setCoords(null);
     setError('');
@@ -144,7 +165,7 @@ export default function Home() {
         <p className="muted">Search restaurants, pick a time and book in under a minute.</p>
         <div className="nearby">
           <button type="button" onClick={locate} disabled={locating}>
-            {locating ? 'Finding you...' : 'Use my current location'}
+            {locating ? 'Finding you...' : 'Use / update my location'}
           </button>
           <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} aria-label="Search radius">
             {[1, 3, 5, 10, 20].map((km) => (
@@ -161,6 +182,7 @@ export default function Home() {
         {nearbyMode && coords && (
           <p className="muted small">
             Near {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)} — straight-line distance, not travel time.
+            {watchId.current !== null && ' Results follow you as you move.'}
           </p>
         )}
         <div className="filters">
