@@ -159,7 +159,8 @@ export default async function handler(req, res) {
   }
 
   const secret = req.query.secret || req.headers['x-setup-secret'];
-  if (!process.env.SETUP_SECRET || secret !== process.env.SETUP_SECRET) {
+  const allowedSecrets = [process.env.SETUP_SECRET, process.env.LIVE_SEED_KEY].filter(Boolean);
+  if (!allowedSecrets.length || !allowedSecrets.includes(secret)) {
     return res.status(404).json({ message: 'Not found' });
   }
 
