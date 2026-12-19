@@ -50,10 +50,12 @@ main.container { padding-top: 28px; padding-bottom: 60px; }
 .nav-links a:not(.btn) { color: var(--ink); text-decoration: none; font-weight: 500; }
 .nav-links a.active { color: var(--accent); }
 .theme-btn {
-  background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
-  padding: 7px 12px; font: inherit; font-weight: 600; cursor: pointer;
+  width: 36px; height: 36px; padding: 0; flex: 0 0 auto;
+  display: inline-grid; place-items: center;
+  background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 50%;
+  cursor: pointer;
 }
-.theme-btn:hover { background: var(--paper); border-color: var(--accent); }
+.theme-btn:hover { background: var(--paper); border-color: var(--accent); color: var(--accent); }
 
 /* controls */
 .btn {
