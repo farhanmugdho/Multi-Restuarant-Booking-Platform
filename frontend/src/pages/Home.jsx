@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import api, { errMsg } from '../api.js';
 import RestaurantCard from '../components/RestaurantCard.jsx';
+import GoogleMap from '../components/GoogleMap.jsx';
 import { distanceFor, loadOrigin, saveOrigin } from '../distance.js';
 
 // Approximate centres of well-known Dhaka areas, used when browser location is
@@ -37,6 +38,7 @@ export default function Home() {
   const [filters, setFilters] = useState({ q: '', city: '', cuisine: '' });
   const [options, setOptions] = useState({ cities: [], cuisines: [] });
   const [list, setList] = useState([]);
+  const [travel, setTravel] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -135,6 +137,25 @@ export default function Home() {
     return () => controller.abort();
   }, [coords, radius, nearbyMode, filters]);
 
+  // Road distance/travel time is optional. If no server key is configured the
+  // endpoint returns 503 and the straight-line distance remains visible.
+  useEffect(() => {
+    if (!nearbyMode || !coords || !list.length) {
+      setTravel({});
+      return undefined;
+    }
+    const ids = list.slice(0, 20).map((r) => r._id).join(',');
+    const controller = new AbortController();
+    api
+      .get('/restaurants/travel-time', {
+        params: { lat: coords.lat, lng: coords.lng, ids },
+        signal: controller.signal,
+      })
+      .then((r) => setTravel(r.data?.items || {}))
+      .catch(() => setTravel({}));
+    return () => controller.abort();
+  }, [list, coords, nearbyMode]);
+
   function locate() {
     if (!navigator.geolocation) {
       setError('Location is unavailable. Choose an area below instead.');
@@ -198,10 +219,13 @@ export default function Home() {
 
   // Nearby responses already include an exact distance. Directory responses do
   // not, so calculate one from the current origin and show it everywhere.
-  const visibleList = list.map((r) => {
-    const km = typeof r.distanceKm === 'number' ? r.distanceKm : distanceFor(r, origin);
-    return Number.isFinite(km) ? { ...r, distanceKm: km } : r;
-  });
+  const visibleList = useMemo(
+    () => list.map((r) => {
+      const km = typeof r.distanceKm === 'number' ? r.distanceKm : distanceFor(r, origin);
+      return Number.isFinite(km) ? { ...r, distanceKm: km } : r;
+    }),
+    [list, origin]
+  );
 
   return (
     <>
@@ -241,6 +265,10 @@ export default function Home() {
             {options.cuisines.map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
+        <GoogleMap
+          restaurants={visibleList}
+          center={coords ? { lat: coords.lat, lng: coords.lng } : undefined}
+        />
       </section>
 
       {error && <p className="alert" role="alert">{error}</p>}
@@ -251,7 +279,7 @@ export default function Home() {
           {nearbyMode ? 'No restaurants found within this distance.' : 'No restaurants match your search. Try clearing a filter.'}
         </p>
       ) : (
-        <div className="grid">{visibleList.map((r) => <RestaurantCard key={r._id} r={r} originLabel={origin.label} />)}</div>
+        <div className="grid">{visibleList.map((r) => <RestaurantCard key={r._id} r={r} originLabel={origin.label} travel={travel[r._id]} />)}</div>
       )}
     </>
   );

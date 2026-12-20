@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api, { errMsg } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { mapsUrl } from '../maps.js';
+import GoogleMap from '../components/GoogleMap.jsx';
 import { distanceFor, formatDistance, loadOrigin } from '../distance.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -19,6 +20,7 @@ export default function RestaurantDetails() {
   const [booking, setBooking] = useState({ timeSlot: '', guests: 2, note: '' });
   const [review, setReview] = useState({ rating: 5, comment: '' });
   const [origin] = useState(() => loadOrigin());
+  const [travel, setTravel] = useState(null);
 
   const load = () =>
     api.get(`/restaurants/${id}`).then((r) => setData(r.data)).catch((e) => setError(errMsg(e)));
@@ -32,10 +34,27 @@ export default function RestaurantDetails() {
     setBooking((b) => ({ ...b, timeSlot: '' }));
   }, [id, date]);
 
+  useEffect(() => {
+    const restaurantId = data?.restaurant?._id;
+    if (!restaurantId) return undefined;
+    const controller = new AbortController();
+    api
+      .get('/restaurants/travel-time', {
+        params: { lat: origin.lat, lng: origin.lng, ids: restaurantId },
+        signal: controller.signal,
+      })
+      .then((r) => setTravel(r.data?.items?.[restaurantId] || null))
+      .catch(() => setTravel(null));
+    return () => controller.abort();
+  }, [data, origin]);
+
   if (error) return <p className="alert">{error}</p>;
   if (!data) return <p className="empty">Loading...</p>;
   const { restaurant: r, reviews } = data;
   const distanceKm = distanceFor(r, origin);
+  const c = r.location?.coordinates;
+  const mapCenter = Array.isArray(c) && c.length >= 2 ? { lat: c[1], lng: c[0] } : undefined;
+  const mapRestaurants = useMemo(() => [r], [r]);
 
   const book = async (e) => {
     e.preventDefault();
@@ -67,8 +86,15 @@ export default function RestaurantDetails() {
         <div className="banner" style={r.image ? { backgroundImage: `url(${r.image})` } : undefined} />
         <h1>{r.name}</h1>
         <p className="muted">{r.cuisine} - {r.city}{r.address && `, ${r.address}`}{r.phone && ` - ${r.phone}`}</p>
-        {Number.isFinite(distanceKm) && <p className="dist">{formatDistance(distanceKm)} · {origin.label}</p>}
+        {travel?.durationText && travel?.distanceText ? (
+          <p className="dist">
+            {travel.durationText} {travel.mode === 'driving' ? 'drive' : travel.mode} · {travel.distanceText} by road · {origin.label}
+          </p>
+        ) : Number.isFinite(distanceKm) ? (
+          <p className="dist">{formatDistance(distanceKm)} · {origin.label}</p>
+        ) : null}
         <p><a className="map-link" href={mapsUrl(r)} target="_blank" rel="noreferrer">Open in Google Maps</a></p>
+        <GoogleMap restaurants={mapRestaurants} center={mapCenter} height={280} />
         <p className="rating">{r.numReviews ? `${r.rating} / 5 from ${r.numReviews} reviews` : 'No reviews yet'}</p>
         <p>{r.description}</p>
 

@@ -105,6 +105,14 @@ label input, label select, label textarea { margin-top: 6px; font-weight: 400; }
   background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
   padding: 1px 9px;
 }
+.map-panel {
+  width: 100%; margin: 18px 0 6px; border: 1px solid var(--line);
+  border-radius: var(--radius); overflow: hidden; background: var(--paper);
+}
+.map-fallback {
+  display: grid; place-items: center; text-align: center; padding: 18px;
+  color: var(--muted); font-size: .9rem;
+}
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
 .rcard { color: inherit; overflow: hidden; display: flex; flex-direction: column; }
 .rcard:hover { border-color: var(--accent); }

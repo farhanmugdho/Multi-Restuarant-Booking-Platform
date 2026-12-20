@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { mapsUrl } from '../maps.js';
 import { formatDistance } from '../distance.js';
 
-export default function RestaurantCard({ r, originLabel }) {
+export default function RestaurantCard({ r, originLabel, travel }) {
   const distance = Number.isFinite(r.distanceKm) ? formatDistance(r.distanceKm) : '';
   return (
     <div className="card rcard">
@@ -13,7 +13,14 @@ export default function RestaurantCard({ r, originLabel }) {
         <div className="rcard-body">
           <h3>{r.name}</h3>
           <p className="muted">{r.cuisine} - {r.city}</p>
-          {distance && <p className="dist">{distance}{originLabel ? ` · ${originLabel}` : ''}</p>}
+          {travel?.durationText && travel?.distanceText ? (
+            <p className="dist">
+              {travel.durationText} {travel.mode === 'driving' ? 'drive' : travel.mode} · {travel.distanceText} by road
+              {originLabel ? ` · ${originLabel}` : ''}
+            </p>
+          ) : distance ? (
+            <p className="dist">{distance}{originLabel ? ` · ${originLabel}` : ''}</p>
+          ) : null}
           <p className="rating">{r.numReviews ? `${r.rating} / 5 (${r.numReviews})` : 'No reviews yet'}</p>
         </div>
       </Link>
