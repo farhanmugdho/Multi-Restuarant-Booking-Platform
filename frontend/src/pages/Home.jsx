@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import api, { errMsg } from '../api.js';
 import RestaurantCard from '../components/RestaurantCard.jsx';
+import { distanceFor, loadOrigin, saveOrigin } from '../distance.js';
 
 // Approximate centres of well-known Dhaka areas, used when browser location is
 // denied or unavailable. Replace with verified branch coordinates as you collect them.
@@ -39,7 +40,11 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const [coords, setCoords] = useState(null);
+  const [origin, setOrigin] = useState(() => loadOrigin());
+  const [coords, setCoords] = useState(() => {
+    const o = loadOrigin();
+    return { lat: o.lat, lng: o.lng };
+  });
   const [radius, setRadius] = useState(5000);
   const [nearbyMode, setNearbyMode] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -50,6 +55,12 @@ export default function Home() {
       navigator.geolocation.clearWatch(watchId.current);
       watchId.current = null;
     }
+  };
+
+  const setReference = (next) => {
+    setOrigin(next);
+    setCoords({ lat: next.lat, lng: next.lng });
+    saveOrigin(next);
   };
 
   useEffect(() => () => stopWatching(), []);
@@ -100,7 +111,7 @@ export default function Home() {
     };
   }, [filters, nearbyMode]);
 
-  // Nearby request — only after the user asks for their location or picks an area.
+  // Nearby request — after the user picks an area, shares location, or changes radius.
   useEffect(() => {
     if (!nearbyMode || !coords) return;
     const controller = new AbortController();
@@ -145,6 +156,7 @@ export default function Home() {
           }
           return { lat: coords.latitude, lng: coords.longitude };
         });
+        setReference({ lat: coords.latitude, lng: coords.longitude, label: 'your location' });
         setLocating(false);
       },
       () => {
@@ -161,8 +173,16 @@ export default function Home() {
     if (!value || !area) return;
     stopWatching();
     const [lat, lng] = value.split(',').map(Number);
-    setCoords({ lat, lng });
+    setReference({ lat, lng, label: area.label });
     setFilters((f) => ({ ...f, city: area.label }));
+    setNearbyMode(true);
+    setError('');
+  }
+
+  function changeRadius(e) {
+    // The radius control now activates the distance search by itself. It uses
+    // the chosen area, the last shared location, or the default Dhaka origin.
+    setRadius(Number(e.target.value));
     setNearbyMode(true);
     setError('');
   }
@@ -170,12 +190,18 @@ export default function Home() {
   function browseAll() {
     stopWatching();
     setNearbyMode(false);
-    setCoords(null);
     setFilters((f) => ({ ...f, city: '' }));
     setError('');
   }
 
   const set = (k) => (e) => setFilters({ ...filters, [k]: e.target.value });
+
+  // Nearby responses already include an exact distance. Directory responses do
+  // not, so calculate one from the current origin and show it everywhere.
+  const visibleList = list.map((r) => {
+    const km = typeof r.distanceKm === 'number' ? r.distanceKm : distanceFor(r, origin);
+    return Number.isFinite(km) ? { ...r, distanceKm: km } : r;
+  });
 
   return (
     <>
@@ -186,7 +212,7 @@ export default function Home() {
           <button type="button" onClick={locate} disabled={locating}>
             {locating ? 'Finding you...' : 'Use / update my location'}
           </button>
-          <select value={radius} onChange={(e) => setRadius(Number(e.target.value))} aria-label="Search radius">
+          <select value={radius} onChange={changeRadius} aria-label="Search radius">
             {[1, 3, 5, 10, 20].map((km) => (
               <option key={km} value={km * 1000}>Within {km} km</option>
             ))}
@@ -204,7 +230,7 @@ export default function Home() {
         </div>
         {nearbyMode && coords && (
           <p className="muted small">
-            Near {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)} — straight-line distance, not travel time.
+            Near {origin.label} ({coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}) — straight-line distance, not travel time.
             {watchId.current !== null && ' Results follow you as you move.'}
           </p>
         )}
@@ -225,7 +251,7 @@ export default function Home() {
           {nearbyMode ? 'No restaurants found within this distance.' : 'No restaurants match your search. Try clearing a filter.'}
         </p>
       ) : (
-        <div className="grid">{list.map((r) => <RestaurantCard key={r._id} r={r} />)}</div>
+        <div className="grid">{visibleList.map((r) => <RestaurantCard key={r._id} r={r} originLabel={origin.label} />)}</div>
       )}
     </>
   );

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import api, { errMsg } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { mapsUrl } from '../maps.js';
+import { distanceFor, formatDistance, loadOrigin } from '../distance.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -17,6 +18,7 @@ export default function RestaurantDetails() {
   const [slots, setSlots] = useState([]);
   const [booking, setBooking] = useState({ timeSlot: '', guests: 2, note: '' });
   const [review, setReview] = useState({ rating: 5, comment: '' });
+  const [origin] = useState(() => loadOrigin());
 
   const load = () =>
     api.get(`/restaurants/${id}`).then((r) => setData(r.data)).catch((e) => setError(errMsg(e)));
@@ -33,6 +35,7 @@ export default function RestaurantDetails() {
   if (error) return <p className="alert">{error}</p>;
   if (!data) return <p className="empty">Loading...</p>;
   const { restaurant: r, reviews } = data;
+  const distanceKm = distanceFor(r, origin);
 
   const book = async (e) => {
     e.preventDefault();
@@ -64,6 +67,7 @@ export default function RestaurantDetails() {
         <div className="banner" style={r.image ? { backgroundImage: `url(${r.image})` } : undefined} />
         <h1>{r.name}</h1>
         <p className="muted">{r.cuisine} - {r.city}{r.address && `, ${r.address}`}{r.phone && ` - ${r.phone}`}</p>
+        {Number.isFinite(distanceKm) && <p className="dist">{formatDistance(distanceKm)} · {origin.label}</p>}
         <p><a className="map-link" href={mapsUrl(r)} target="_blank" rel="noreferrer">Open in Google Maps</a></p>
         <p className="rating">{r.numReviews ? `${r.rating} / 5 from ${r.numReviews} reviews` : 'No reviews yet'}</p>
         <p>{r.description}</p>
