@@ -13,7 +13,6 @@ import authRoutes from './_lib/routes/auth.js';
 import restaurantRoutes from './_lib/routes/restaurants.js';
 import bookingRoutes from './_lib/routes/bookings.js';
 import adminRoutes from './_lib/routes/admin.js';
-import googleRoutes from './_lib/routes/google.js';
 import { errorHandler } from './_lib/middleware/error.js';
 
 const app = express();
@@ -55,7 +54,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/restaurants', restaurantRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/google', googleRoutes);
 
 // Some routing setups hand the rewritten path to the function without the
 // original "/api" prefix. Mounting the same routers at the root keeps the API
@@ -64,7 +62,6 @@ app.use('/auth', authRoutes);
 app.use('/restaurants', restaurantRoutes);
 app.use('/bookings', bookingRoutes);
 app.use('/admin', adminRoutes);
-app.use('/google', googleRoutes);
 
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 app.use(errorHandler);
