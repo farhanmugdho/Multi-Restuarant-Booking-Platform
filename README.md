@@ -1,7 +1,7 @@
 
 # TableVexa — Multi-Restaurant Booking Platform
 
-TableVexa is a full-stack MERN web application that allows customers to discover restaurants, check table availability, and make online reservations.
+Introducing TableVexa, a full-stack MERN web application that allows customers to discover restaurants, check table availability, and make online reservations.
 
 The platform supports three user roles: **Customer, Restaurant Owner, and Admin**, each with dedicated dashboards and role-based functionalities.
 
